@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alua Intelligence Hub — Dutch Energy Drink Market</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#08080d;--card:rgba(255,255,255,0.018);--border:rgba(255,255,255,0.05);--text:#e8e6e3;--muted:#9ca3af;--dim:#6b7280;--vdim:#4b5563;--cyan:#4ecdc4;--green:#7bc950;--yellow:#f7c948;--orange:#ff6b35;--red:#ef4444}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans','Helvetica Neue',sans-serif;min-height:100vh}
+.mono{font-family:'Space Mono',monospace}
+.header{background:linear-gradient(135deg,#08080d 0%,#141428 50%,#0f1f30 100%);border-bottom:1px solid var(--border);padding:28px 32px 0}
+.badge{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;padding:4px 12px;border-radius:4px;display:inline-block}
+h1{font-size:28px;font-weight:700;letter-spacing:-1px;background:linear-gradient(90deg,#e8e6e3,#4ecdc4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:6px 0 2px}
+.main-tabs{display:flex;gap:0;margin-top:16px}
+.main-tab{padding:10px 24px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;background:transparent;border-bottom:2px solid transparent;color:var(--dim);font-size:13px;font-weight:600;border-radius:6px 6px 0 0;transition:all .15s}
+.main-tab.active{background:rgba(78,205,196,0.08);border-bottom-color:var(--cyan);color:var(--cyan)}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border)}
+.stat{padding:10px 14px;background:var(--bg)}
+.stat-val{font-family:'Space Mono',monospace;font-size:17px;font-weight:700;color:var(--cyan)}
+.stat-label{font-size:10px;color:var(--dim);margin-top:1px}
+.filters{padding:12px 32px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.04);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:7px 12px;color:var(--text);font-size:12px;width:150px;outline:none;font-family:'DM Sans',sans-serif}
+.pill{padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.pill.active{border-color:var(--cyan);background:rgba(78,205,196,0.1);color:var(--cyan)}
+.pill.active-green{border-color:var(--green);background:rgba(123,201,80,0.1);color:var(--green)}
+.sort-btn{padding:4px 10px;border-radius:4px;border:none;background:transparent;color:var(--dim);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.sort-btn.active{background:rgba(78,205,196,0.2);color:var(--cyan)}
+.content{padding:20px 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.card.selected{background:rgba(78,205,196,0.05);border-color:rgba(78,205,196,0.25)}
+.card-bar{position:absolute;top:0;left:0;right:0;height:3px}
+.card h3{font-size:17px;font-weight:700;letter-spacing:-0.5px}
+.card-sub{font-size:11px;color:var(--dim);margin-top:1px}
+.tier-badge{font-size:9px;padding:3px 8px;border-radius:12px;font-weight:600;white-space:nowrap}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0}
+.metric-label{font-size:9px;color:var(--vdim);text-transform:uppercase;letter-spacing:1px}
+.metric-val{font-size:13px;font-weight:600;font-family:'Space Mono',monospace}
+.tag{font-size:9px;padding:2px 7px;border-radius:10px;display:inline-block;margin:0 3px 3px 0}
+.tag-sf{background:rgba(123,201,80,0.15);color:var(--green)}
+.tag-nat{background:rgba(78,205,196,0.15);color:var(--cyan)}
+.tag-grey{background:rgba(255,255,255,0.04);color:var(--muted)}
+.expanded{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06)}
+.intel-box{padding:10px 12px;background:rgba(234,179,8,0.05);border:1px solid rgba(234,179,8,0.12);border-radius:7px;margin-top:8px}
+.intel-title{font-size:9px;color:var(--yellow);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.ingredient{font-size:10px;padding:2px 8px;border-radius:5px;background:rgba(78,205,196,0.08);color:var(--cyan);border:1px solid rgba(78,205,196,0.12);display:inline-block;margin:0 4px 4px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:8px 10px;text-align:left;font-weight:600;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);border-bottom:1px solid rgba(255,255,255,0.1)}
+td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.03)}
+tr.sel{background:rgba(78,205,196,0.05)}
+tr:hover{background:rgba(255,255,255,0.02)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+/* Case Studies */
+.cs-selector{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border)}
+.cs-btn{padding:14px 18px;border:none;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;transition:all .15s;border-bottom:3px solid transparent}
+.cs-btn.active{border-bottom-color:var(--cyan)}
+.cs-summary{padding:14px 32px;background:rgba(255,255,255,0.015);border-bottom:1px solid var(--border)}
+.sub-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.015)}
+.sub-tab{padding:10px 22px;border:none;cursor:pointer;background:transparent;border-bottom:2px solid transparent;color:var(--dim);font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif}
+.sub-tab.active{background:rgba(78,205,196,0.06);border-bottom-color:var(--cyan);color:var(--cyan)}
+.timeline-wrap{position:relative;padding-left:22px}
+.timeline-line{position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,#4ecdc4,#f7c948,#ff6b35);border-radius:2px;opacity:.25}
+.tl-item{position:relative;margin-bottom:6px;padding:12px 18px 12px 30px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.tl-item.expanded{background:rgba(78,205,196,0.04);border-color:rgba(78,205,196,0.12)}
+.tl-dot{position:absolute;left:-12px;top:16px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg)}
+.tl-detail{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.05);font-size:12px;color:#d4d4d8;line-height:1.7}
+.pb-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px;border-left:3px solid var(--cyan)}
+.pb-num{font-family:'Space Mono',monospace;font-size:10px;color:var(--cyan);background:rgba(78,205,196,0.12);padding:2px 7px;border-radius:4px;font-weight:700}
+.lesson-row{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:7px;margin-bottom:8px}
+.lesson-num{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--cyan);min-width:26px;text-align:center;background:rgba(78,205,196,0.1);border-radius:5px;padding:3px 0}
+/* Opportunity */
+.opp-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:20px}
+.phase-col{background:rgba(0,0,0,0.3);border-radius:8px;padding:16px}
+.phase-item{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;font-size:12px;color:#d4d4d8;line-height:1.5}
+.pos-row{display:grid;grid-template-columns:120px 140px 1fr 60px 60px 60px 50px;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:7px;margin-bottom:6px;font-size:11px}
+.pos-row.highlight{background:rgba(78,205,196,0.08);border-color:rgba(78,205,196,0.25)}
+.footer{padding:12px 32px 24px;color:var(--vdim);font-size:10px;font-family:'Space Mono',monospace}
+.hidden{display:none}
+@media(max-width:768px){
+  .grid{grid-template-columns:1fr}
+  .pos-row{grid-template-columns:1fr 1fr;font-size:10px}
+  .cs-selector{grid-template-columns:1fr 1fr}
+  .content{padding:16px}
+  .header{padding:20px 16px 0}
+  .filters{padding:10px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+    <span class="badge" style="color:var(--cyan);background:rgba(78,205,196,0.1);border:1px solid rgba(78,205,196,0.2)">alua</span>
+    <span class="mono" style="font-size:11px;letter-spacing:2px;color:var(--dim)">competitive intelligence hub</span>
+  </div>
+  <h1>Dutch Energy Drink Market & DTC Playbooks</h1>
+  <p style="color:var(--dim);font-size:13px;margin-bottom:16px">12 brands tracked · 4 DTC→Retail case studies · Market: $1.22B → $1.68B (5.6% CAGR)</p>
+  <div class="main-tabs">
+    <button class="main-tab active" onclick="switchMain('brands')">🇳🇱 NL Market Brands</button>
+    <button class="main-tab" onclick="switchMain('cases')">📈 DTC Case Studies</button>
+    <button class="main-tab" onclick="switchMain('opportunity')">⚡ Alua Opportunity</button>
+  </div>
+</div>
+
+<!-- ═══ BRANDS TAB ═══ -->
+<div id="tab-brands">
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val">$1.22B</div><div class="stat-label">Market Size 2024</div></div>
+    <div class="stat"><div class="stat-val">$1.68B</div><div class="stat-label">Projected 2030</div></div>
+    <div class="stat"><div class="stat-val">5.6%</div><div class="stat-label">CAGR 2025–30</div></div>
+    <div class="stat"><div class="stat-val">84.5%</div><div class="stat-label">Off-trade</div></div>
+    <div class="stat"><div class="stat-val">89%</div><div class="stat-label">Canned Format</div></div>
+    <div class="stat"><div class="stat-val">9.4%</div><div class="stat-label">Organic CAGR</div></div>
+  </div>
+  <div class="filters">
+    <input class="search" type="text" placeholder="Search..." id="brandSearch" oninput="renderBrands()">
+    <div id="tierFilters" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+    <button class="pill" id="sfFilter" onclick="toggleSF()">Sugar-Free</button>
+    <button class="pill" id="natFilter" onclick="toggleNat()">Natural</button>
+    <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+      <span style="font-size:10px;color:var(--vdim)">Sort:</span>
+      <button class="sort-btn active" onclick="setSort('name')">Name</button>
+      <button class="sort-btn" onclick="setSort('threat')">Threat</button>
+      <button class="sort-btn" onclick="setSort('tier')">Tier</button>
+      <div style="width:1px;height:16px;background:rgba(255,255,255,0.1);margin:0 2px"></div>
+      <button class="sort-btn active" onclick="setView('grid')">Grid</button>
+      <button class="sort-btn" onclick="setView('table')">Table</button>
+    </div>
+  </div>
+  <div class="content">
+    <div id="brandCount" style="font-size:11px;color:var(--vdim);margin-bottom:12px"></div>
+    <div id="brandGrid" class="grid"></div>
+    <div id="brandTable" class="hidden" style="overflow-x:auto"></div>
+  </div>
+</div>
+
+<!-- ═══ CASES TAB ═══ -->
+<div id="tab-cases" class="hidden">
+  <div class="cs-selector" id="csSelector"></div>
+  <div class="cs-summary" id="csSummary"></div>
+  <div class="sub-tabs" id="csSubTabs">
+    <button class="sub-tab active" onclick="switchCsTab('timeline')">Growth Timeline</button>
+    <button class="sub-tab" onclick="switchCsTab('playbook')">DTC Playbook</button>
+    <button class="sub-tab" onclick="switchCsTab('lessons')">Alua Takeaways</button>
+  </div>
+  <div class="content" id="csContent"></div>
+</div>
+
+<!-- ═══ OPPORTUNITY TAB ═══ -->
+<div id="tab-opportunity" class="hidden">
+  <div class="content" id="oppContent"></div>
+</div>
+
+<div class="footer">Sources: Euromonitor, Grand View Research, Mordor Intelligence, Celsius IR, BevNET, Nutrabolt PR, Vitamin Well Group, Food Dive, Progressive Grocer, KDP IR, Modern Retail, Beverage Industry. March 2026.</div>
+
+<script>
+// ─── DATA ───
+const brands=[{name:"Red Bull",origin:"Austria",parent:"Red Bull GmbH",tier:"Market Leader",position:"Premium Mainstream",marketShareNL:"~40%",priceRange:"€1.69–€2.49",canSize:"250ml / 355ml / 473ml",caffeine:"80mg/250ml",sugar:"27g (reg) / 0g (SF)",sugarFree:!0,natural:!1,keyIngredients:["Taurine","B-Vitamins","Caffeine","Sucrose/Glucose"],flavors:"12+",distribution:["Albert Heijn","Jumbo","Lidl","Plus","ALDI","Convenience","On-trade"],target:"18–35, mainstream, sports & lifestyle",usp:"Iconic brand, extreme sports marketing, global #1",threat:"High",notes:"Dominant NL player. EU antitrust investigation 2025 re: exclusivity deals with retailers. Could open shelf space for newcomers.",color:"#1e3a5f",accent:"#ffd700"},{name:"Monster Energy",origin:"USA",parent:"Monster Beverage / Coca-Cola",tier:"Market Leader",position:"Mainstream Value",marketShareNL:"~25%",priceRange:"€1.49–€2.29",canSize:"500ml / 355ml",caffeine:"160mg/500ml",sugar:"55g (reg) / 0g (Ultra)",sugarFree:!0,natural:!1,keyIngredients:["Taurine","L-Carnitine","B-Vitamins","Ginseng","Caffeine"],flavors:"30+",distribution:["Albert Heijn","Jumbo","Plus","Lidl","Convenience","On-trade"],target:"16–30, gaming, action sports, youth",usp:"Most dynamic NL brand 2025. Huge flavor range, bigger cans, strong gaming/esports",threat:"High",notes:"Regained Jumbo & Plus distribution 2025. 3 new NL flavors. Distributed by Coca-Cola NL.",color:"#0a0a0a",accent:"#00ff41"},{name:"Rockstar",origin:"USA",parent:"PepsiCo ($3.85B acq.)",tier:"Challenger",position:"Value / Mainstream",marketShareNL:"~8%",priceRange:"€1.29–€1.99",canSize:"500ml / 250ml",caffeine:"160mg/500ml",sugar:"0g–63g (varies)",sugarFree:!0,natural:!1,keyIngredients:["Taurine","Guarana","Ginseng","B-Vitamins","Caffeine"],flavors:"10+",distribution:["Albert Heijn","Jumbo","Convenience"],target:"18–30, active lifestyle, value-seekers",usp:"Sugar-free variants popular in NL. PepsiCo distribution. Lower price point",threat:"Medium",notes:"Distributed by Vrumona (PepsiCo NL). Zero-sugar SKUs growing fastest.",color:"#1a1a2e",accent:"#ffd700"},{name:"Celsius",origin:"USA",parent:"Celsius Holdings (CELH)",tier:"Emerging Star",position:"Premium Functional",marketShareNL:"New entrant",priceRange:"€2.49–€2.99",canSize:"355ml",caffeine:"200mg/355ml",sugar:"0g",sugarFree:!0,natural:!0,keyIngredients:["Green Tea Extract","Guarana","Ginger","Chromium","B-Vitamins"],flavors:"4 (NL launch)",distribution:["Albert Heijn"],target:"25–40, fitness, health-conscious",usp:"Thermogenic metabolism claim. Zero sugar. Clean label. Huge US momentum",threat:"Very High",notes:"Launched NL May 2025 via Suntory Benelux at Albert Heijn. Owns Alani Nu ($1.8B acq.).",color:"#ff4500",accent:"#ffffff"},{name:"NOCCO",origin:"Sweden",parent:"Vitamin Well Group",tier:"Emerging Star",position:"Premium Fitness",marketShareNL:"~3%",priceRange:"€2.29–€2.79",canSize:"330ml",caffeine:"180mg/330ml",sugar:"0g",sugarFree:!0,natural:!1,keyIngredients:["BCAAs (3000mg)","B-Vitamins (6x)","Caffeine","Green Tea Extract"],flavors:"15+",distribution:["Albert Heijn","Jumbo","Health/fitness stores"],target:"20–35, gym-goers, fitness enthusiasts",usp:"BCAA-enriched. No carbs. Strong Scandinavian gym culture crossover",threat:"High",notes:"Part of Vitamin Well Group (€650M rev). Available in 25+ countries. Focus + BCAA+ variants.",color:"#0d1b2a",accent:"#00b4d8"},{name:"Bullit",origin:"Netherlands 🇳🇱",parent:"Etos / Ahold Delhaize",tier:"Local Player",position:"Budget / Value",marketShareNL:"~5%",priceRange:"€0.79–€1.29",canSize:"250ml / 568ml",caffeine:"80mg/250ml",sugar:"27.5g/250ml",sugarFree:!1,natural:!1,keyIngredients:["Taurine","Glucuronolactone","B-Vitamins","Caffeine","Inositol"],flavors:"5+",distribution:["Albert Heijn","Jumbo","Etos","Convenience"],target:"18–30, price-conscious, mainstream",usp:"True Dutch heritage brand since 1995. Lowest price point",threat:"Low",notes:"Iconic Dutch brand. Budget positioning. Available in most NL supermarkets and drugstores.",color:"#c8102e",accent:"#ffd700"},{name:"TENZING",origin:"UK / NL founders",parent:"TENZING (Heineken inv.)",tier:"Natural / Niche",position:"Premium Natural",marketShareNL:"~1%",priceRange:"€2.29–€2.79",canSize:"250ml / 330ml",caffeine:"80mg/250ml",sugar:"4.7g (natural, low)",sugarFree:!1,natural:!0,keyIngredients:["Green Coffee","Green Tea","Himalayan Salt","Vitamin C","Plant BCAAs"],flavors:"5+",distribution:["Albert Heijn","Online (NL webshop)","Health stores"],target:"25–40, eco-conscious, clean-label",usp:"World's first carbon-negative energy drink. 100% plant-based. B Corp",threat:"Medium",notes:"Heineken minority stake Apr 2025 for convenience channel expansion. Dutch founder Huib van Bockel.",color:"#2d6a4f",accent:"#95d5b2"},{name:"HELL Energy",origin:"Hungary",parent:"Hell Energy Kft.",tier:"Challenger",position:"Value / Mainstream",marketShareNL:"~2%",priceRange:"€0.99–€1.49",canSize:"250ml",caffeine:"80mg/250ml",sugar:"28g / 0g (varies)",sugarFree:!0,natural:!1,keyIngredients:["Taurine","B-Vitamins (5x)","Caffeine","No preservatives"],flavors:"20+",distribution:["Convenience","Action","Ethnic stores","Online"],target:"18–30, value-seekers",usp:"Aggressive pricing. Strong E. European presence. No preservatives",threat:"Medium",notes:"Market leader in 10+ EU countries. Available in 50+ countries. Growing NL via discount channels.",color:"#1a1a1a",accent:"#e63946"},{name:"Vitamin Well",origin:"Sweden",parent:"Vitamin Well AB",tier:"Natural / Niche",position:"Premium Wellness",marketShareNL:"~2%",priceRange:"€2.29–€2.99",canSize:"355ml / 500ml",caffeine:"Varies",sugar:"Low / Zero options",sugarFree:!0,natural:!0,keyIngredients:["Vitamins","Minerals","Natural flavors","Low calories"],flavors:"10+",distribution:["Albert Heijn","Jumbo","Organic stores","Fitness"],target:"25–45, wellness-focused, premium",usp:"Swedish wellness heritage. Premium functional formulations",threat:"Medium",notes:"Key NL market player per Grand View Research. Positions as wellness not just energy.",color:"#fca311",accent:"#14213d"},{name:"AH Private Label",origin:"Netherlands 🇳🇱",parent:"Albert Heijn / Ahold Delhaize",tier:"Private Label",position:"Budget",marketShareNL:"~4%",priceRange:"€0.49–€0.79",canSize:"250ml",caffeine:"80mg/250ml",sugar:"27g / 0g (SF)",sugarFree:!0,natural:!1,keyIngredients:["Taurine","B-Vitamins","Caffeine"],flavors:"2–3",distribution:["Albert Heijn"],target:"Price-conscious shoppers",usp:"Lowest price. High AH brand trust",threat:"Low",notes:"Replaced former Euro Shopper brand. Growing private label penetration.",color:"#003580",accent:"#00a1e4"},{name:"Alani Nu",origin:"USA",parent:"Celsius Holdings ($1.8B acq.)",tier:"Emerging Star",position:"Premium / Female-focused",marketShareNL:"Not yet launched",priceRange:"€2.49–€3.29 (proj.)",canSize:"355ml",caffeine:"200mg/355ml",sugar:"0g",sugarFree:!0,natural:!1,keyIngredients:["L-Theanine","B-Vitamins","Biotin","Ginseng","Guarana","Inositol"],flavors:"20+",distribution:["Not yet in NL (import/Ubuy)"],target:"18–35, female fitness, lifestyle",usp:"Strong female appeal. Beauty-meets-energy. TikTok/IG driven",threat:"High (future)",notes:"Acquired by Celsius Feb 2025. Expected NL launch via Suntory Benelux.",color:"#e0aaff",accent:"#10002b"},{name:"Prime Energy",origin:"USA/UK",parent:"Congo Brands",tier:"Hype / Niche",position:"Premium Hype",marketShareNL:"~1%",priceRange:"€2.99–€4.99",canSize:"355ml",caffeine:"200mg/355ml",sugar:"0g",sugarFree:!0,natural:!1,keyIngredients:["Caffeine","Taurine","B-Vitamins","Electrolytes"],flavors:"8+",distribution:["ALDI (limited)","Import shops","Online"],target:"12–25, Gen Z, social media",usp:"KSI & Logan Paul brand. Social media hype. Limited drops",threat:"Low–Medium",notes:"Hype-driven but volatile demand. Age controversy around marketing to minors.",color:"#7209b7",accent:"#f72585"}];
+
+const tierColors={"Market Leader":"#ff6b35","Challenger":"#f7c948","Emerging Star":"#4ecdc4","Natural / Niche":"#7bc950","Local Player":"#e07a5f","Private Label":"#81b29a","Hype / Niche":"#9b5de5"};
+const threatColor=t=>{if(t.includes("Very High"))return"#ef4444";if(t.includes("High"))return"#f97316";if(t.includes("Medium"))return"#eab308";return"#22c55e"};
+const phaseC={dtc:"#4ecdc4",bridge:"#f7c948",retail:"#ff6b35"};
+const phaseL={dtc:"DTC / Online",bridge:"DTC → Retail",retail:"Full Retail"};
+
+const caseStudies=[
+{id:"nocco",brand:"NOCCO",tagline:"The Gym-Floor Trojan Horse",color:"#0d1b2a",accent:"#00b4d8",gradient:"linear-gradient(135deg,#0d1b2a,#1b3a4b)",founded:"2014",origin:"Stockholm, Sweden",summary:"Built demand inside gyms across Scandinavia for 4 years before mainstream retail. Gym = micro-retail with captive audience. Ambassadors + regional DSD distributors, one account at a time.",keyMetrics:[{l:"Group Revenue",v:"€650M"},{l:"Countries",v:"25+"},{l:"Nordic Position",v:"#1 Perf. Energy"},{l:"US Awareness",v:"22%"},{l:"NL Retail",v:"AH, Jumbo"}],timeline:[{y:"2014",e:"Sweden gym launch",p:"dtc",d:"Launched as gym-focused BCAA energy drink. Sold through gyms, fitness retailers, and online supplement stores. Zero sugar, zero carbs — positioned as a training companion."},{y:"2015–17",e:"Nordic gym dominance",p:"dtc",d:"Army of CrossFit ambassadors incl. 3x CrossFit Games winner Tia Toomey. Became #1 performance energy in Scandinavia by owning the gym channel before touching mainstream retail."},{y:"2018",e:"European grocery retail",p:"bridge",d:"Moved into mainstream grocery across Germany, Switzerland, Spain, UK. Gym community had already created demand — retailers came to NOCCO, not the other way around."},{y:"2019",e:"US launch — Venice Beach",p:"dtc",d:"Opened US HQ in Venice, CA. Repeated gym-first playbook: 400 accounts across SoCal in 6 months — Gold's Gym, LA Fitness, F45, Dogpound. Plus GNC, Bodybuilding.com, Amazon."},{y:"2020–21",e:"500+ US accounts + DSD",p:"bridge",d:"Expanded to 500+ accounts. Signed Classic Distribution (SoCal), Gotham Brands (NY), New Age Distribution (CO). Building DSD network before mass retail."},{y:"2022–24",e:"NL + 25 country retail",p:"retail",d:"Available at Albert Heijn, Jumbo, and NL health stores. Vitamin Well Group hit €650M revenue. Online stores in every active market."}],playbook:[{t:"Gym as Channel Zero",d:"Every gym is a micro-retail environment with a captive, high-intent audience. The product was sampled in the exact context where BCAAs matter. This turned every gym into both a retail POS and a sampling event."},{t:"Ambassador Army > Ad Spend",d:"Recruited fitness professionals as ambassadors, not influencer deals — community leaders who genuinely used the product in training. Credibility was baked into the distribution model."},{t:"Country-specific DTC webshops",d:"Runs own e-commerce per market (nocco.com/se, /de, etc.). First-party data, subscription potential, and direct margin channel that complements retail."},{t:"DSD before big retail",d:"Built relationships with regional Direct Store Delivery distributors before approaching national chains. Had velocity data to show retailers before asking for shelf space."}],lessons:["Start in a niche physical space (gyms → NOCCO / wellness cafés → Alua?)","Build ambassador network of micro-influencers who use the product daily","Run market-specific DTC webshops from day one — own your data and margins","Use DTC/specialty velocity data as your pitch deck to retailers","DSD partnerships with regional distributors before approaching national chains"]},
+{id:"celsius",brand:"Celsius",tagline:"The 17-Year Overnight Success",color:"#ff4500",accent:"#fff",gradient:"linear-gradient(135deg,#7f1d1d,#ff4500)",founded:"2004",origin:"Boca Raton, FL, USA",summary:"Founded 2005, nearly bankrupt by 2010, rebuilt through DTC + Amazon (became #1 energy drink on Amazon). That velocity data landed the $550M PepsiCo deal. Now 17.3% of US market.",keyMetrics:[{l:"FY2025 Revenue",v:"$2.5B"},{l:"US Share",v:"17.3%"},{l:"PepsiCo Deal",v:"$550M"},{l:"Amazon Share",v:"18%"},{l:"Influencers",v:"30,000+"},{l:"Alani Nu Acq.",v:"$1.8B"}],timeline:[{y:"2004–05",e:"Founded as Elite FX → Celsius",p:"dtc",d:"Created as 'metabolism-boosting' functional drink with $2.5M seed. Early positioning: diet/weight loss. Sold through GNC, Vitamin Shoppe, gyms. Pure supplement-channel DTC."},{y:"2006–09",e:"IPO + clinical validation",p:"dtc",d:"Went public via reverse merger. Invested heavily in clinical studies proving metabolism effects. Product positioned as liquid supplement, not energy drink."},{y:"2010–15",e:"Delisted — dark years",p:"dtc",d:"CRITICAL: Expanded too fast into retail without demand. Delisted from Nasdaq 2010. Spent 5 years rebuilding. Fieldly joined as CFO 2012. Regrouped around DTC and specialty fitness."},{y:"2016–17",e:"Repositioned + relisted",p:"dtc",d:"Pivoted from 'diet drink' to 'lifestyle energy.' AHA moment: 'the beverage is an extension of who you are.' Relisted on Nasdaq. Revenue ~$36M."},{y:"2018–19",e:"Target + retail breakout",p:"bridge",d:"Landed Target — started with 2 flavors, grew to 5. Created 'billboard effect.' Went from ~40K to 100K+ retail locations."},{y:"2020",e:"COVID → DTC acceleration",p:"bridge",d:"Launched 'Sweat with Celsius' Instagram live workouts. Lead sponsor of Instacart's energy aisle. Revenue +71% YoY."},{y:"2021",e:"Category creation",p:"retail",d:"20% of sales from consumers NEW to energy drinks. #1 energy drink on Amazon. Doubled staff, tripled sales force."},{y:"2022",e:"PepsiCo $550M deal",p:"retail",d:"TRANSFORMATIVE: PepsiCo invested $550M, became exclusive US distributor. Access to millions of coolers. Revenue +102% YoY."},{y:"2023–25",e:"Billion-dollar → NL launch",p:"retail",d:"$1.3B+ revenue. Acquired Alani Nu $1.8B. NL launch May 2025 via Suntory → AH. FY2025 ~$2.5B. Portfolio: 20% of US market."}],playbook:[{t:"Clinical Proof as Marketing",d:"Invested in university clinical studies from day one — 'clinically proven' became the core differentiator. For DTC, third-party validation > any ad."},{t:"Repositioning Saved the Brand",d:"Pivot from 'diet drink' to 'lifestyle energy' was the turning point. Fieldly: 'Once we realized the beverage is an extension of who you are, it changed everything.'"},{t:"Amazon as Proof-of-Concept",d:"Became #1 energy drink on Amazon (18% share) before owning convenience stores. E-commerce velocity data = leverage for shelf space."},{t:"Billboard Effect In-Store",d:"Started with 2 SKUs at Target. Expanded to 5, creating visible brand block. Each new flavor lifted total sales."},{t:"COVID → DTC Acceleration",d:"Instagram live workouts, Instacart sponsorship, Amazon doubling. Revenue +71% in a pandemic because DTC was core."},{t:"30K Influencer Network",d:"Long-tail of micro-creators. Drove 20% of sales from consumers completely new to the energy drink category."}],lessons:["Invest in clinical studies for metabolism & mood claims early — core differentiator","DTC is where you find product-market fit — Celsius pivoted 3x before success","Amazon performance = your retail business case. Dominate there first","DON'T rush to retail without demand pull — Celsius got delisted in 2010","Build a 'billboard' with enough SKUs/flavors to own visible shelf space","DTC/e-com should be a core revenue pillar, not backup","A strategic distribution partner (PepsiCo/Suntory) is the ultimate retail unlock"]},
+{id:"bloom",brand:"Bloom",tagline:"TikTok-Native to Retail Royalty",color:"#7bc950",accent:"#1a1a2e",gradient:"linear-gradient(135deg,#1a472a,#7bc950)",founded:"2019",origin:"USA",summary:"Pure DTC from 2019. $1M sales day by May 2020. Product designed to be filmable. TikTok virality → Target → Walmart. Partnered with Nutrabolt for beverage ops. Energy drink hit 8 figures in 6 months.",keyMetrics:[{l:"Est. Rev. 2024",v:"$150–200M"},{l:"CAGR",v:"120%+"},{l:"Investment",v:"~$210M"},{l:"Energy Rev.",v:"8-fig / 6mo"},{l:"New to Wellness",v:"88%"},{l:"Retail",v:"Target, Walmart, Sam's"}],timeline:[{y:"2019",e:"Founded — DTC-only",p:"dtc",d:"Mari Llewellyn (lost 90 lbs) and Greg LaVecchia launched Bloom. Pre-workout supplements. Own website only. Zero retail. Pure founder-story-driven DTC."},{y:"2020",e:"$1M sales day + Greens",p:"dtc",d:"Launched Greens & Superfoods powder. Hit $1M in one day (May 2020). All DTC. Mari's authentic personal story drove organic Instagram growth."},{y:"2021",e:"TikTok explosion",p:"dtc",d:"Greens went viral on TikTok. Bright green + satisfying shake = perfect for short-form. UGC became #1 growth driver. 88% of audience was NEW to wellness."},{y:"2022",e:"Target retail launch",p:"bridge",d:"After crushing DTC demand, launched at Target nationwide. Physical shelf = 'stamp of legitimacy.' Became #1 Greens brand US."},{y:"2023",e:"Walmart + $170M revenue",p:"retail",d:"Expanded to Walmart, Sam's Club, GNC, Kroger. Revenue $170M. CAGR 120%+ from 2021–2023."},{y:"2024 (Jan)",e:"Nutrabolt $90M investment",p:"retail",d:"Nutrabolt (C4 Energy parent) invested $90M for ~20% stake. Brought beverage manufacturing + distribution infrastructure."},{y:"2024 (Jul)",e:"Bloom Sparkling Energy",p:"retail",d:"Energy drinks at Target exclusively. 180mg natural caffeine, L-theanine. 8-figures in 6 months. KDP distribution deal."},{y:"2025",e:"$210M inv. + expansion",p:"retail",d:"Nutrabolt total ~$210M. Energy nationwide. Bloom Pop (prebiotic soda). Planning Amazon Canada + EU."}],playbook:[{t:"Founder Story IS the Brand",d:"Mari's 90-lb journey wasn't marketing — it was authentic origin. Community formed around vulnerability. Founder narrative > any ad campaign."},{t:"TikTok-Native Product Design",d:"Bright green powder, satisfying shake, clear-glass ritual — engineered for short-form. The product created its own content format. Design to be 'filmable.'"},{t:"Community as Marketing Dept.",d:"'Bloom moments' — millions of organic UGC clips. 88% new to wellness — creating category, not converting competitors."},{t:"Strategic Retail Sequencing",d:"Target first → Walmart → Sam's → GNC → Kroger. Each chosen for audience alignment. Don't blanket every retailer at once."},{t:"Energy Drinks via Partner",d:"Bloom had zero beverage ops. Nutrabolt (C4) brought formulation, manufacturing, distribution. Find a partner with infrastructure."},{t:"DTC ↔ Retail Flywheel",d:"TikTok → DTC trial → Target trust → Amazon reorder → DTC subscription. Each channel reinforces the others."}],lessons:["Your founder story is your #1 DTC asset — be authentic about why Alua exists","Design the product to be 'filmable' — ritual, color, unboxing, the 'moment'","Turn customers into content creators. UGC > paid ads at early stage","Sequence retail partners strategically: start with brand-matching one","You don't need to build everything — find a manufacturing/distribution partner","The DTC ↔ Retail flywheel is the real unlock: each channel feeds the others","88% of Bloom's audience was NEW to category — can Alua bring people new to natural energy?"]},
+{id:"ghost",brand:"Ghost",tagline:"The Supplement Brand That Ate Energy",color:"#1a1a1a",accent:"#b8ff00",gradient:"linear-gradient(135deg,#1a1a1a,#3d3d00)",founded:"2016",origin:"Las Vegas, Nevada, USA",summary:"Started as a supplement company in 2016 selling pre-workout on their own site. Launched Ghost Energy cans in 2020 via Anheuser-Busch — became their top seller. Revenue 4x'd in 3 years. Sold to Keurig Dr Pepper for $1B+ in 2024. Now $650M+ run rate.",keyMetrics:[{l:"Run Rate",v:"$650M+"},{l:"KDP Acquisition",v:"$990M (60%)"},{l:"Rev. Growth",v:"4x in 3 yrs"},{l:"US Energy Share",v:"~3%"},{l:"Countries",v:"40+"},{l:"Festivals",v:"20+ nationwide"}],timeline:[{y:"2016",e:"Founded — 2 supplement SKUs",p:"dtc",d:"Dan Lourenco (ex-supplement industry) and Ryan Hughes (ex-pro bodybuilder) launched Ghost with just a pre-workout and amino acid powder. Sold on ghostlifestyle.com only. No outside investors. Bootstrapped. Distinctive neon packaging stood out instantly."},{y:"2017–18",e:"Full-disclosure supplements + GNC",p:"dtc",d:"Pioneered 'full-disclosure' labeling — every active ingredient listed with exact dosage, no proprietary blends. This transparency became the brand's core identity. Landed GNC as first major retail account for supplements. Built cult following via YouTube 'Building the Brand' docu-series."},{y:"2019",e:"Licensed flavor collabs launch",p:"dtc",d:"BREAKTHROUGH: First brand ever to license real candy flavors for supplements — Sour Patch Kids, Warheads, Welch's, Swedish Fish, Chips Ahoy!, OREO. Created a new category of 'candy-fied' supplements. Nobody had done it before. Drove massive trial and social buzz."},{y:"2020",e:"Ghost Energy RTD launch",p:"bridge",d:"Launched ready-to-drink Ghost Energy cans via Anheuser-Busch InBev distribution. 200mg natural caffeine, Alpha-GPC, NeuroFactor nootropics, zero sugar. Started in 5–6 markets only. 473ml cans. AB InBev's beer DSD network = instant cold-chain infrastructure."},{y:"2021",e:"Festival & on-premise strategy",p:"bridge",d:"Started distributing at music festivals — Life Is Beautiful (Las Vegas), When We Were Young. Key insight from founder: 'on-premise leads to off-premise.' Cities with strong festival/venue presence saw retail overperformance. Expanded to more markets."},{y:"2022",e:"National retail rollout",p:"retail",d:"Launched nationally at Kroger, 7-Eleven, Publix, Circle K. The energy drink 'caught fire quickly.' Supplements already at GNC, Walmart, Amazon. Ghost was now both a supplement and beverage brand with dual distribution channels."},{y:"2023",e:"Walmart + Target + $650M run rate",p:"retail",d:"Launched at Walmart and Target. Revenue hit $650M+ run rate. ~3% US energy drink market share — remarkable for a brand that didn't exist in cans before 2020. Ghost became the fastest-growing energy brand alongside Celsius."},{y:"2024 (Oct)",e:"KDP acquires for $990M+",p:"retail",d:"Keurig Dr Pepper acquired 60% stake for $990M, with remaining 40% to follow. Total deal valued at $1B+. Co-founders stayed on. KDP will move Ghost to its own DSD network for even broader distribution. Revenue 4x'd in 3 years leading up to acquisition."},{y:"2025",e:"KDP integration + on-premise push",p:"retail",d:"Ghost Energy driving 11% growth in KDP's refreshment division. Expanding on-premise at T-Mobile Arena, The Venetian, sports venues. Signed Chicago Cubs, Philadelphia Phillies, Phoenix Suns as partners. Products now in 40+ countries."}],playbook:[{t:"Full-Disclosure = Trust",d:"Ghost was the first energy drink to put exact dosages of every active ingredient on the label — no proprietary blends, no hiding behind 'energy blend 500mg.' In a category full of mystery formulas, radical transparency became a brand moat. This is especially powerful for DTC where educated consumers do their homework."},{t:"Licensed Candy Flavors = Virality",d:"Nobody had ever made a Sour Patch Kids pre-workout or a Welch's Grape energy drink. Ghost pioneered licensed flavor collaborations with real candy brands. This created instant trial motivation ('I HAVE to try a Warheads energy drink'), massive social sharing, and a collectible/limited-edition dynamic that drove repeat purchases."},{t:"YouTube Docu-Series as Brand Bible",d:"'Building the Brand' — a long-running YouTube series showing the raw, behind-the-scenes reality of building Ghost. Product development, failures, factory visits, honest conversations. This turned customers into invested followers who felt ownership of the brand's journey. Much cheaper than ads, infinitely more authentic."},{t:"Supplement → Energy Drink Pipeline",d:"Ghost built brand equity, community, and retail relationships through supplements FIRST. When the energy drink launched in 2020, Ghost already had a loyal customer base, retail accounts (GNC), and brand recognition. The energy drink wasn't a cold start — it was a line extension into an audience that already loved them."},{t:"AB InBev Distribution Hack",d:"Instead of building their own beverage distribution from scratch, Ghost partnered with Anheuser-Busch InBev — who already had the biggest beer DSD network in America. Beer distributors have cooler space, route drivers, and retailer relationships. Ghost plugged into existing infrastructure instead of building it."},{t:"On-Premise → Off-Premise Flywheel",d:"Ghost invested heavily in music festivals and sports venues. Founder Dan Lourenco: 'In cities where we have good on-premise footprint, we overindex in stores.' Festival-goers try Ghost → buy it at 7-Eleven the next week. On-premise is sampling at scale with a built-in lifestyle context."}],lessons:["Radical transparency (full-disclosure labels) builds trust — especially for natural/functional claims Alua makes","Licensed or co-branded flavors create instant trial motivation and social buzz — could Alua partner with Dutch brands?","A YouTube/content series showing the raw brand-building journey creates invested community, not just customers","If you have a supplement or powder product first, use it to build the audience before launching RTD cans","Don't build distribution — partner with someone who already has it (AB InBev for Ghost, Suntory/KDP for others)","On-premise (festivals, venues, events) drives off-premise retail sales — where does Alua's audience gather?","Ghost went from $0 to $1B acquisition in 8 years — speed comes from leveraging existing infrastructure, not building your own"]}
+];
+
+// ─── STATE ───
+let state={mainTab:"brands",tierFilter:"All",sfFilter:!1,natFilter:!1,sort:"name",view:"grid",selBrand:null,activeCS:"nocco",csTab:"timeline",expStep:null};
+
+// ─── MAIN TAB SWITCH ───
+function switchMain(tab){
+  state.mainTab=tab;
+  document.querySelectorAll('.main-tab').forEach((b,i)=>b.classList.toggle('active',["brands","cases","opportunity"][i]===tab));
+  document.getElementById('tab-brands').classList.toggle('hidden',tab!=='brands');
+  document.getElementById('tab-cases').classList.toggle('hidden',tab!=='cases');
+  document.getElementById('tab-opportunity').classList.toggle('hidden',tab!=='opportunity');
+  if(tab==='cases')renderCS();
+  if(tab==='opportunity')renderOpp();
+}
+
+// ─── BRANDS ───
+function initTierFilters(){
+  const tiers=["All",...new Set(brands.map(b=>b.tier))];
+  document.getElementById('tierFilters').innerHTML=tiers.map(t=>`<button class="pill${state.tierFilter===t?' active':''}" onclick="setTier('${t}')">${t==="All"?"All Tiers":t}</button>`).join('');
+}
+function setTier(t){state.tierFilter=t;initTierFilters();renderBrands()}
+function toggleSF(){state.sfFilter=!state.sfFilter;document.getElementById('sfFilter').classList.toggle('active-green',state.sfFilter);renderBrands()}
+function toggleNat(){state.natFilter=!state.natFilter;document.getElementById('natFilter').classList.toggle('active',state.natFilter);renderBrands()}
+function setSort(s){state.sort=s;document.querySelectorAll('.filters .sort-btn').forEach(b=>{if(b.textContent.toLowerCase().includes(s)||b.textContent==='Threat'&&s==='threat')b.classList.add('active');else if(['name','threat','tier'].some(x=>b.textContent.toLowerCase().includes(x)))b.classList.remove('active')});renderBrands()}
+function setView(v){state.view=v;document.getElementById('brandGrid').classList.toggle('hidden',v!=='grid');document.getElementById('brandTable').classList.toggle('hidden',v!=='table');renderBrands()}
+function toggleBrand(name){state.selBrand=state.selBrand===name?null:name;renderBrands()}
+
+function getFiltered(){
+  let r=brands.filter(b=>{
+    if(state.tierFilter!=="All"&&b.tier!==state.tierFilter)return!1;
+    if(state.sfFilter&&!b.sugarFree)return!1;
+    if(state.natFilter&&!b.natural)return!1;
+    const s=document.getElementById('brandSearch').value.toLowerCase();
+    if(s&&!b.name.toLowerCase().includes(s))return!1;
+    return!0;
+  });
+  const tO={"Very High":0,"High":1,"High (future)":2,"Medium":3,"Medium (strategic)":3,"Low–Medium":4,"Low":5};
+  r.sort((a,b)=>{
+    if(state.sort==="name")return a.name.localeCompare(b.name);
+    if(state.sort==="threat")return(tO[a.threat]??9)-(tO[b.threat]??9);
+    return a.tier.localeCompare(b.tier);
+  });
+  return r;
+}
+
+function renderBrands(){
+  const f=getFiltered();
+  document.getElementById('brandCount').textContent=`${f.length} of ${brands.length} brands`;
+  // Grid
+  document.getElementById('brandGrid').innerHTML=f.map(b=>{
+    const sel=state.selBrand===b.name;
+    const tc=tierColors[b.tier];
+    return`<div class="card${sel?' selected':''}" onclick="toggleBrand('${b.name}')">
+      <div class="card-bar" style="background:linear-gradient(90deg,${b.color},${b.accent})"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div><h3>${b.name}</h3><div class="card-sub">${b.origin} · ${b.parent}</div></div>
+        <span class="tier-badge" style="background:${tc}22;color:${tc};border:1px solid ${tc}44">${b.tier}</span>
+      </div>
+      <div class="metric-grid">
+        <div><div class="metric-label">Share NL</div><div class="metric-val">${b.marketShareNL}</div></div>
+        <div><div class="metric-label">Price</div><div class="metric-val">${b.priceRange}</div></div>
+        <div><div class="metric-label">Caffeine</div><div style="font-size:13px;font-weight:500">${b.caffeine}</div></div>
+        <div><div class="metric-label">Threat to Alua</div><div style="font-size:13px;font-weight:700;color:${threatColor(b.threat)}">● ${b.threat}</div></div>
+      </div>
+      <div style="margin-bottom:8px">${b.sugarFree?'<span class="tag tag-sf">Sugar-Free</span>':''}${b.natural?'<span class="tag tag-nat">Natural</span>':''}<span class="tag tag-grey">${b.canSize}</span><span class="tag tag-grey">${b.flavors} flavors</span></div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5">${b.usp}</p>
+      ${sel?`<div class="expanded">
+        <div style="margin-bottom:10px"><div class="metric-label" style="margin-bottom:3px">Key Ingredients</div><div>${b.keyIngredients.map(i=>`<span class="ingredient">${i}</span>`).join('')}</div></div>
+        <div style="margin-bottom:10px"><div class="metric-label" style="margin-bottom:3px">NL Distribution</div><div style="font-size:11px;color:var(--muted)">${b.distribution.join(' · ')}</div></div>
+        <div style="margin-bottom:10px"><div class="metric-label" style="margin-bottom:3px">Target</div><div style="font-size:11px;color:var(--muted)">${b.target}</div></div>
+        <div style="margin-bottom:10px"><div class="metric-label" style="margin-bottom:3px">Sugar</div><div style="font-size:11px;color:var(--muted)">${b.sugar}</div></div>
+        <div class="intel-box"><div class="intel-title">Intel</div><div style="font-size:11px;color:#d4d4d8;line-height:1.5">${b.notes}</div></div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+  // Table
+  document.getElementById('brandTable').innerHTML=`<table>
+    <thead><tr><th>Brand</th><th>Origin</th><th>Tier</th><th>Share</th><th>Price</th><th>Caffeine</th><th>SF</th><th>Nat</th><th>Threat</th></tr></thead>
+    <tbody>${f.map(b=>`<tr class="${state.selBrand===b.name?'sel':''}" onclick="toggleBrand('${b.name}')" style="cursor:pointer">
+      <td style="font-weight:600;white-space:nowrap"><span class="dot" style="background:${b.color}"></span>${b.name}</td>
+      <td style="color:var(--muted)">${b.origin}</td>
+      <td><span class="tier-badge" style="background:${tierColors[b.tier]}22;color:${tierColors[b.tier]}">${b.tier}</span></td>
+      <td class="mono" style="font-size:11px">${b.marketShareNL}</td>
+      <td class="mono" style="font-size:10px;white-space:nowrap">${b.priceRange}</td>
+      <td style="font-size:10px;white-space:nowrap">${b.caffeine}</td>
+      <td style="text-align:center">${b.sugarFree?'✓':'—'}</td>
+      <td style="text-align:center">${b.natural?'✓':'—'}</td>
+      <td><span style="color:${threatColor(b.threat)};font-weight:700;font-size:11px">● ${b.threat}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ─── CASE STUDIES ───
+function switchCS(id){state.activeCS=id;state.expStep=null;state.csTab="timeline";renderCS()}
+function switchCsTab(tab){state.csTab=tab;document.querySelectorAll('.sub-tab').forEach(b=>b.classList.toggle('active',b.textContent.includes(tab==='timeline'?'Timeline':tab==='playbook'?'Playbook':'Takeaways')));renderCSContent()}
+function toggleStep(i){state.expStep=state.expStep===i?null:i;renderCSContent()}
+
+function renderCS(){
+  const cs=caseStudies.find(s=>s.id===state.activeCS);
+  // Selector
+  document.getElementById('csSelector').innerHTML=caseStudies.map(s=>`<button class="cs-btn${state.activeCS===s.id?' active':''}" onclick="switchCS('${s.id}')" style="background:${state.activeCS===s.id?s.gradient:'rgba(255,255,255,0.015)'};font-family:'DM Sans',sans-serif${state.activeCS===s.id?';border-bottom-color:var(--cyan)':''}">
+    <div style="font-size:17px;font-weight:700;color:${state.activeCS===s.id?'#fff':'var(--muted)'}">${s.brand}</div>
+    <div style="font-size:11px;color:${state.activeCS===s.id?'rgba(255,255,255,0.6)':'var(--vdim)'};margin-top:1px">${s.tagline}</div>
+    <div class="mono" style="font-size:10px;color:${state.activeCS===s.id?'rgba(255,255,255,0.4)':'#374151'};margin-top:3px">Est. ${s.founded} · ${s.origin}</div>
+  </button>`).join('');
+  // Summary
+  document.getElementById('csSummary').innerHTML=`<p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px">${cs.summary}</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">${cs.keyMetrics.map(m=>`<div><span class="mono" style="font-size:14px;font-weight:700;color:var(--cyan)">${m.v}</span><span style="font-size:10px;color:var(--dim);margin-left:6px">${m.l}</span></div>`).join('')}</div>`;
+  // Sub tabs reset
+  document.querySelectorAll('.sub-tab').forEach(b=>b.classList.toggle('active',b.textContent.includes(state.csTab==='timeline'?'Timeline':state.csTab==='playbook'?'Playbook':'Takeaways')));
+  renderCSContent();
+}
+
+function renderCSContent(){
+  const cs=caseStudies.find(s=>s.id===state.activeCS);
+  const el=document.getElementById('csContent');
+  if(state.csTab==='timeline'){
+    el.innerHTML=`<div style="display:flex;gap:14px;margin-bottom:16px">${Object.entries(phaseL).map(([k,l])=>`<div style="display:flex;align-items:center;gap:5px"><div style="width:9px;height:9px;border-radius:50%;background:${phaseC[k]}"></div><span style="font-size:10px;color:var(--muted)">${l}</span></div>`).join('')}</div>
+    <div class="timeline-wrap"><div class="timeline-line"></div>${cs.timeline.map((s,i)=>`<div class="tl-item${state.expStep===i?' expanded':''}" onclick="toggleStep(${i})">
+      <div class="tl-dot" style="background:${phaseC[s.p]};box-shadow:0 0 6px ${phaseC[s.p]}44"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><span class="mono" style="font-size:11px;color:${phaseC[s.p]};font-weight:700;margin-right:10px">${s.y}</span><span style="font-size:13px;font-weight:600">${s.e}</span></div>
+        <span style="font-size:8px;padding:2px 7px;border-radius:10px;background:${phaseC[s.p]}18;color:${phaseC[s.p]};border:1px solid ${phaseC[s.p]}30;text-transform:uppercase;letter-spacing:1px;font-weight:600;white-space:nowrap">${phaseL[s.p]}</span>
+      </div>
+      ${state.expStep===i?`<div class="tl-detail">${s.d}</div>`:''}
+    </div>`).join('')}</div>`;
+  } else if(state.csTab==='playbook'){
+    el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px">${cs.playbook.map((p,i)=>`<div class="pb-card">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px"><span class="pb-num">0${i+1}</span><span style="font-size:14px;font-weight:700">${p.t}</span></div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.65;margin:0">${p.d}</p>
+    </div>`).join('')}</div>`;
+  } else {
+    el.innerHTML=`<div>${cs.lessons.map((l,i)=>`<div class="lesson-row"><span class="lesson-num">${i+1}</span><span style="font-size:13px;color:#d4d4d8;line-height:1.55">${l}</span></div>`).join('')}</div>
+    <div style="margin-top:24px;padding:18px;background:linear-gradient(135deg,rgba(78,205,196,0.05),rgba(123,201,80,0.03));border:1px solid rgba(78,205,196,0.12);border-radius:10px">
+      <h3 class="mono" style="font-size:13px;font-weight:700;color:var(--cyan);margin:0 0 12px">⚡ Universal DTC → Retail Pattern</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        ${[{s:"1",l:"Niche Community",d:"Own a specific tribe first"},{s:"2",l:"Prove Velocity",d:"DTC/Amazon data proves demand"},{s:"3",l:"Strategic Partner",d:"Find infrastructure you lack"},{s:"4",l:"Retail = Trust Signal",d:"Shelf presence feeds DTC flywheel"}].map(x=>`<div style="background:rgba(0,0,0,0.3);border-radius:7px;padding:12px">
+          <div class="mono" style="font-size:18px;font-weight:700;color:var(--cyan);margin-bottom:2px">${x.s}</div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:2px">${x.l}</div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.4">${x.d}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+}
+
+// ─── OPPORTUNITY ───
+function renderOpp(){
+  document.getElementById('oppContent').innerHTML=`
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:24px">
+    ${[{icon:"🎯",title:"White Space",color:"var(--cyan)",text:"No brand combines metabolism + energy + mood in one natural formulation. Celsius owns thermogenic. NOCCO owns BCAAs. TENZING owns plant-based. Bloom owns female wellness. The intersection is unoccupied in NL."},{icon:"📈",title:"Market Tailwinds",color:"var(--green)",text:"Organic energy growing at 9.4% CAGR — fastest in NL. Dutch consumers pay premiums for clean labels. EU sugar tax adopted 2024. NL + Belgium 'excel in natural adoption.' Total market: $1.22B → $1.68B by 2030."},{icon:"⚠️",title:"Competitive Threats",color:"var(--yellow)",text:"Celsius + Alani Nu entering NL with Suntory distribution. TENZING backed by Heineken. Ghost acquired by KDP for $1B — may expand to EU. Red Bull under EU antitrust probe may open shelf space. Private label growing. Price sensitivity in discount channels."}].map(c=>`<div class="opp-card"><div style="font-size:20px;margin-bottom:6px">${c.icon}</div><div style="font-size:12px;color:${c.color};font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${c.title}</div><p style="font-size:13px;color:#d4d4d8;line-height:1.65">${c.text}</p></div>`).join('')}
+  </div>
+
+  <div style="background:linear-gradient(135deg,rgba(78,205,196,0.06),rgba(247,201,72,0.03));border:1px solid rgba(78,205,196,0.12);border-radius:12px;padding:22px;margin-bottom:20px">
+    <h3 class="mono" style="font-size:14px;font-weight:700;color:var(--cyan);margin:0 0 14px">⚡ Alua's DTC → Retail Roadmap (from NOCCO, Celsius, Bloom)</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+      ${[{phase:"Now: DTC Foundation",color:"var(--cyan)",items:["Own your founder story — why Alua exists","Design product ritual to be filmable","Build NL-specific DTC webshop with subscriptions","Prove velocity on Bol.com / Amazon.nl","Invest in clinical backing for metabolism + mood","Recruit 50–100 NL wellness/fitness micro-ambassadors"]},{phase:"Next: Bridge to Retail",color:"var(--yellow)",items:["Use DTC/Amazon velocity as pitch to AH buyer","Target ONE strategic retail partner first","Negotiate enough facings for 'billboard effect'","Explore NL distributor (Suntory? D-drinks? Lekkerland?)","Launch in gyms, yoga studios, wellness cafés","Sampling at CrossFit boxes, bouldering walls, run clubs"]},{phase:"Future: Retail Scale",color:"var(--orange)",items:["Build DTC ↔ Retail flywheel","Expand to Jumbo, Plus, Etos, health stores","Explore strategic investor with beverage infra","Benelux expansion (BE, LU — same distributor)","EU expansion via Amazon EU + select retail","Target 9.4% organic energy CAGR with natural positioning"]}].map(p=>`<div class="phase-col" style="border-top:3px solid ${p.color}">
+        <div style="font-size:11px;color:${p.color};font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">${p.phase}</div>
+        ${p.items.map(item=>`<div class="phase-item"><span style="color:${p.color};font-size:10px;margin-top:3px;flex-shrink:0">→</span><span>${item}</span></div>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:20px">
+    <h3 class="mono" style="font-size:13px;font-weight:700;color:var(--cyan);margin:0 0 14px">Competitive Positioning: Where Alua Sits</h3>
+    ${[{brand:"Red Bull",pos:"Mainstream Energy",claim:"Wings / performance",nat:!1,meta:!1,mood:!1,price:"€€"},{brand:"Monster",pos:"Youth / Gaming",claim:"Unleash the beast",nat:!1,meta:!1,mood:!1,price:"€"},{brand:"Celsius",pos:"Thermogenic Fitness",claim:"Burns calories / metabolism",nat:!0,meta:!0,mood:!1,price:"€€€"},{brand:"NOCCO",pos:"Gym / BCAAs",claim:"Muscle support + energy",nat:!1,meta:!1,mood:!1,price:"€€€"},{brand:"TENZING",pos:"Plant-based Clean",claim:"Natural caffeine, carbon-negative",nat:!0,meta:!1,mood:!1,price:"€€€"},{brand:"Bloom",pos:"Female Wellness",claim:"Gut health + clean energy",nat:!0,meta:!1,mood:!1,price:"€€€"},{brand:"Ghost",pos:"Lifestyle / Gaming",claim:"Transparency + candy flavors",nat:!1,meta:!1,mood:!1,price:"€€€"},{brand:"ALUA",pos:"Natural Triple-Benefit",claim:"Metabolism + Energy + Mood",nat:!0,meta:!0,mood:!0,price:"€€€",hl:!0}].map(r=>`<div class="pos-row${r.hl?' highlight':''}">
+      <span style="font-size:13px;font-weight:${r.hl?700:600};color:${r.hl?'var(--cyan)':'var(--text)'}">${r.brand}</span>
+      <span style="color:var(--muted)">${r.pos}</span>
+      <span style="color:var(--dim);font-style:italic">${r.claim}</span>
+      <span style="text-align:center;color:${r.nat?'var(--green)':'var(--vdim)'}">${r.nat?'✓ Natural':'—'}</span>
+      <span style="text-align:center;color:${r.meta?'var(--cyan)':'var(--vdim)'}">${r.meta?'✓ Metab.':'—'}</span>
+      <span style="text-align:center;color:${r.mood?'var(--yellow)':'var(--vdim)'}">${r.mood?'✓ Mood':'—'}</span>
+      <span style="text-align:center;color:var(--muted)">${r.price}</span>
+    </div>`).join('')}
+    <p style="font-size:11px;color:var(--dim);margin-top:12px;line-height:1.5">Only Alua occupies the intersection of Natural + Metabolism + Mood — a triple-benefit positioning that no active NL competitor currently claims.</p>
+  </div>`;
+}
+
+// ─── INIT ───
+initTierFilters();
+renderBrands();
+</script>
+</body>
+</html>
